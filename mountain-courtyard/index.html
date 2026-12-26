@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mountain Courtyard — an Astra-coded Godot scene with Blender-modeled hero assets</title>
+<style>
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:#101418; color:#e8e2d5; }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; }
+  .sub { color:#a89f8d; margin: 0 0 28px; font-size: 15px; }
+  video { width: 100%; border-radius: 10px; background:#000; }
+  p { line-height: 1.7; font-size: 16px; }
+  a { color: #d8b46a; }
+  .meta { color:#a89f8d; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mountain Courtyard</h1>
+  <p class="sub">An Astra-coded Godot scene with Blender-modeled hero assets. Built for the “12 Days of Astra” contest.</p>
+  <video controls preload="metadata" src="mountain-courtyard-tour.mp4"></video>
+  <p>A quiet Chinese mountain retreat courtyard, built from a single prompt — then finished with modeled assets.</p>
+  <p>One detailed prompt to Astra 6.3 produced a single GDScript file that procedurally builds the whole scene in Godot 4.7 — terrace, pavilion, stone lanterns, pond, mountains — and a 36-second cinematic camera tour driven by accumulated delta time, so it renders frame-exact under Godot's Movie Maker.</p>
+  <p>On top of that AI-generated foundation, the two hero assets were modeled in Blender 4.2 (scripted with bpy): the wooden house — beveled walls, a gabled roof with 30 raised tile ribs and upturned ridge-end tips — and the pine tree, with a bent trunk and three irregular flat-shaded foliage tiers. Both were exported as glTF and imported into Godot, replacing their primitive counterparts; per-tree foliage colour variation (four green families) is applied on the Godot side through per-instance material overrides.</p>
+  <p>Pipeline: Astra 6.3 writes the code → Blender models the hero assets → Godot 4.7 assembles and renders. Human work: the prompt, one color-grading pass, the Blender build script, integration, and rendering.</p>
+  <p class="meta">What this experiment measured: time from prompt to first error-free scene check ~10 minutes, zero parse errors · one-shot code volume 1,273 lines / 368 scene nodes · Blender asset pass: 2 scripted assets, ~50 minutes including pipeline validation.</p>
+  <p class="meta">The exact prompt given to Astra 6.3: <a href="prompt.txt">prompt.txt</a></p>
+</main>
+</body>
+</html>
