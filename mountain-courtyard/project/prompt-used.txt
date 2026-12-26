@@ -1,0 +1,51 @@
+You are writing GDScript for Godot 4.7.2 (Compatibility renderer, gl_compatibility). Produce ONE complete, self-contained GDScript file that will be attached to the root Node3D of the main scene. Everything must be built procedurally from code in _ready() — no external assets, no textures, no imported meshes, only built-in primitive meshes (BoxMesh, CylinderMesh, SphereMesh, PrismMesh, PlaneMesh, QuadMesh, TorusMesh if needed) and StandardMaterial3D.
+
+Scene concept: "Mountain Courtyard" — a quiet Chinese mountain retreat courtyard at golden-hour, built from primitives:
+- A gently raised stone terrace/platform (large flat box) as the courtyard floor, with a lighter stone path crossing it.
+- A small wooden house: box walls (warm wood color), a pitched roof made from two rotated thin boxes or a PrismMesh (dark grey-blue tile color), a door (dark box inset), two window frames with warm emissive planes (evening lamps on).
+- A hexagonal or square pavilion: 4-6 cylinder posts (wood), a cone or pyramid roof (use CylinderMesh with top_radius=0 for a cone), a low bench ring inside.
+- Pine trees: several, made of a slightly tilted cylinder trunk plus 2-3 stacked flattened cones (CylinderMesh top_radius=0, dark green) at varied positions/scales/rotations. At least 8 trees scattered around, a few on a surrounding ground plane.
+- A large ground plane beyond the terrace (muted green), and 4-6 distant mountain silhouettes: big flattened cones or custom prisms in hazy blue-grey, placed far away at varied scales.
+- Rocks: 6-10 spheres scaled non-uniformly (grey, rough), clustered near a small pond.
+- A pond: a flattened cylinder (dark blue, low roughness, some metallic-ish smoothness) beside the path, slightly below terrace level or on the ground.
+- Stone lanterns: 3-4 small stacked boxes/cylinders with a warm emissive middle section, along the path.
+- A low fence or railing segment along one terrace edge (posts + horizontal rails, wood).
+- Scattered bushes: dark green spheres flattened, 8-12 around.
+
+Lighting/environment (all from code):
+- DirectionalLight3D as sun: warm color (1.0, 0.85, 0.65), rotation around (-38, -35, 0) degrees, shadow_enabled = true, light_energy ~1.1.
+- WorldEnvironment with ProceduralSkyMaterial: sky_top_color deep blue, horizon warm pale, ground colors muted; energy suitable for late afternoon. ambient_light_source = sky, tonemap_mode = AGX (or ACES), adjustment brightness ~1.0, contrast ~1.05, saturation ~1.1. Add subtle fog: fog_enabled with light color warm haze, density low (use fog_mode default exponential? In Compatibility renderer use fog with density ~0.008 — set env.fog_enabled=true, fog_light_color, fog_density... note: in Godot 4 Environment fog properties are fog_enabled, fog_light_color, fog_light_energy, fog_sun_scatter, fog_density, fog_height etc. Set volumetric_fog_enabled=false.)
+- One OmniLight3D warm point light inside the house door area or in the pavilion (soft, small range) for evening warmth. Keep light count low for Compatibility renderer.
+
+Camera tour (this is the core):
+- A Camera3D, current=true, fov 60.
+- Define a smooth closed loop of 6-8 keyframe positions+look targets around/through the courtyard (start wide establishing shot from front-left, glide toward the house, pass the pond, rise to an overview, drift past pines, end back near start).
+- Animate in _process with a looping timeline: total duration ~36 seconds, position interpolated with smoothstep easing between keyframes (Catmull-Rom style smoothing or simple cosine easing between waypoints is fine), camera look_at the interpolated target each frame. Slight handheld-free, slow cinematic movement.
+- The tour must start immediately on _ready and loop forever.
+- IMPORTANT for movie rendering: the animation must be driven by elapsed time accumulated from delta (Engine physics/frame delta), so it also works with Godot's Movie Maker mode (--write-movie at fixed 30 fps). Do not depend on real wall-clock time.
+
+Code quality requirements:
+- Single file, extends Node3D, class not required. Use helper functions: mat(color, roughness, metallic=0, emission=null) returning StandardMaterial3D; box(size, pos, color, rot_y=0), cyl(...), cone(...), ball(...) helpers that create MeshInstance3D, set transform, add as child, return the node.
+- No editor-only APIs. No @tool. Must parse and run headless with zero errors and zero warnings about missing nodes.
+- Deterministic: use a fixed seed for any random placement (seed(20261226) or a local RandomNumberGenerator with seed), so renders are reproducible.
+- Total node count moderate (< 400).
+- At the end of _ready, print("SCENE_READY nodes=", get_tree().get_node_count()) — actually print the count of descendants.
+
+Output ONLY the GDScript code in one code block, no explanation before or after. The code will be reviewed and run as-is.
+
+---
+ADDENDUM — Blender asset pass (2026-12-26, Blender edition of the submission)
+
+The prompt above is the exact original prompt given to Astra 6.3, kept
+unchanged. In this Blender edition, two of the scene's hero assets were
+additionally modeled in Blender 4.2 (scripted with bpy, no hand modeling):
+the wooden house (SM_House: beveled walls, gabled roof with 30 raised tile
+ribs, ridge cap with upturned ridge-end tips) and the pine tree (SM_Pine:
+bent tapered trunk, three jittered flat-shaded foliage tiers). Both were
+exported as glTF (.glb) and imported into Godot, replacing the primitive
+house shell/roof and the primitive pines; all other geometry, materials,
+lighting and the camera tour remain Astra's GDScript. Per-tree foliage
+colour variation from the original code was restored on the Godot side via
+per-instance surface material overrides (four green families, tier gradient
+preserved). The Blender build script (build_assets.py) and the .blend
+sources are included in the project zip.
